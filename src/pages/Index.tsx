@@ -122,7 +122,7 @@ function useUserProfile(pubkey: string | null) {
   useEffect(() => {
     if (!pubkey) { setProfile(null); return; }
     setProfile(null);
-    const relays = ['wss://relay.nfunc.xyz', 'wss://relay.fizx.uk'];
+    const relays = ['wss://relay.nfunc.xyz'];
     const sockets: WebSocket[] = [];
     let latestTs = 0;
     relays.forEach(url => {
@@ -346,13 +346,21 @@ function RelayColumn({ url }: { url: string }) {
 // The compact badge is a fixed view of the suite's own relay. The coloured
 // sister sites point it at a git (GRASP) relay and count only NIP-34 kinds;
 // nfunc has no git relay, so here it shows relay.nfunc.xyz and every kind.
+// Relays that no longer exist. The fizx box was decommissioned on 2026-11-04 and
+// every *.fizx.uk name is NXDOMAIN, so a visitor who chose it before then has a
+// dead host saved. Drop it on read instead of leaving them on a relay that
+// cannot resolve.
+const RETIRED_RELAYS = ['wss://relay.fizx.uk'];
 const PRIMARY_RELAY_KEY = 'pulse_primary_relay';
 const PRIMARY_RELAY_DEFAULT = 'wss://relay.nfunc.xyz';
 const PAGE_RELAY = 'wss://relay.nfunc.xyz';
 
 function PrimaryRelayCard({ extras }: { extras?: React.ReactNode }) {
   const [url, setUrl] = useState<string>(() => {
-    try { return localStorage.getItem(PRIMARY_RELAY_KEY) ?? PRIMARY_RELAY_DEFAULT; } catch { return PRIMARY_RELAY_DEFAULT; }
+    try {
+      const saved = localStorage.getItem(PRIMARY_RELAY_KEY);
+      return saved && !RETIRED_RELAYS.includes(saved) ? saved : PRIMARY_RELAY_DEFAULT;
+    } catch { return PRIMARY_RELAY_DEFAULT; }
   });
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(url);
