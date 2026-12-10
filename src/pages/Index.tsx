@@ -416,9 +416,12 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
   const domain = url.replace(/^wss?:\/\//, '');
 
   const hero = lead !== undefined;
+  // In the page header every label and chip is one 12px size; elsewhere the badge stays compact.
+  const tx = hero ? 'text-[12px]' : 'text-[10px]';
+  const ch = hero ? 'text-[12px]' : 'text-[9px]';
   const body = (
     <div className={hero
-      ? 'px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0'
+      ? 'px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0'
       : bare
       ? 'flex flex-wrap items-center gap-x-3 gap-y-1.5'
       : 'bg-card border border-border px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5'}>
@@ -427,48 +430,48 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
           isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : hero ? 'bg-primary animate-pulse' : 'bg-primary'
         }`} />
-        <span className="font-mono text-[10px] text-foreground">{domain}</span>
+        <span className={`font-mono ${tx} text-foreground`}>{domain}</span>
       </div>
 
       {info?.name && info.name !== domain && (
-        <span className="text-[10px] font-mono font-semibold text-primary/80 truncate">{info.name}</span>
+        <span className={`${tx} font-mono font-semibold text-primary/80 truncate`}>{info.name}</span>
       )}
 
       {info?.software && (
-        <span className="text-[9px] font-mono text-muted-foreground/40">
+        <span className={`${ch} font-mono text-muted-foreground/40`}>
           {info.software.split('/').pop()}{info.version ? ` v${info.version}` : ''}
         </span>
       )}
 
       {info?.contact && (
-        <span className="text-[9px] font-mono text-muted-foreground/50">
+        <span className={`${ch} font-mono text-muted-foreground/50`}>
           <span className="text-muted-foreground/30">contact</span> {info.contact}
         </span>
       )}
 
       <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
-        <span className="text-[9px] font-mono px-1 border border-primary/50 text-primary/80">READ</span>
-        <span className="text-[9px] font-mono px-1 border border-accent/50 text-accent/80">WRITE</span>
-        {info?.limitation?.auth_required    && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">AUTH</span>}
-        {info?.limitation?.payment_required && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">PAID</span>}
+        <span className={`${ch} font-mono px-1 border border-primary/50 text-primary/80`}>READ</span>
+        <span className={`${ch} font-mono px-1 border border-accent/50 text-accent/80`}>WRITE</span>
+        {info?.limitation?.auth_required    && <span className={`${ch} font-mono px-1 border border-amber-500/50 text-amber-500`}>AUTH</span>}
+        {info?.limitation?.payment_required && <span className={`${ch} font-mono px-1 border border-amber-500/50 text-amber-500`}>PAID</span>}
         {info?.supported_nips?.includes(34) && (
           <a href="https://github.com/nostr-protocol/nips/blob/master/34.md"
              target="_blank" rel="noopener noreferrer"
              title="GRASP — relay accepts NIP-34 git events"
-             className="text-[9px] font-mono px-1 border border-accent text-accent bg-accent/10 hover:bg-accent/20 transition-colors tracking-widest font-bold">
+             className={`${ch} font-mono px-1 border border-accent text-accent bg-accent/10 hover:bg-accent/20 transition-colors tracking-widest font-bold`}>
             GRASP
           </a>
         )}
         {info?.supported_nips && (
-          <span className="text-[9px] font-mono px-1 border border-border text-muted-foreground">
+          <span className={`${ch} font-mono px-1 border border-border text-muted-foreground`}>
             {info.supported_nips.length} NIPs
           </span>
         )}
         {isError && (
-          <span className="text-[9px] font-mono text-amber-400/60">NIP-11 not served</span>
+          <span className={`${ch} font-mono text-amber-400/60`}>NIP-11 not served</span>
         )}
         {isLoading && !info && (
-          <span className="text-[9px] font-mono text-muted-foreground/40 animate-pulse">querying…</span>
+          <span className={`${ch} font-mono text-muted-foreground/40 animate-pulse`}>querying…</span>
         )}
       </div>
 
@@ -718,7 +721,7 @@ export default function Index() {
             <div className="leading-none whitespace-nowrap">
               <AnimatedTitle accent="pls" rest="" from="#e8e8ec" to="#c6c6cc" suffixRgba="rgba(232,232,236,0.2)" fontSize="clamp(22px, 3.5vw, 28px)" />
             </div>
-            <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">stats</span>
+            <span className="shrink-0 font-sans font-bold tracking-tight leading-none whitespace-nowrap text-white" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)' }}>stats</span>
           </>}
         />
 
