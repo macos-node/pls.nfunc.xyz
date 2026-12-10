@@ -408,20 +408,24 @@ function PrimaryRelayCard({ extras }: { extras?: React.ReactNode }) {
 /** Compact horizontal strip showing NIP-11 metadata for a fixed relay URL.
  *  Used for our own GRASP relay since it advertises a deliberately narrow NIP set
  *  and doesn't need a full RelayColumn. */
-function RelayBadge({ url = PAGE_RELAY, bare = false }: { url?: string; bare?: boolean }) {
+function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; bare?: boolean; lead?: React.ReactNode }) {
   const { data: info, isLoading, isError } = useRelayInfo(url);
   const { counts, total, loading: kindsLoading } = useRelayKindCounts(url, undefined, 200);
   const kindChips = groupKindCounts(counts);
 
   const domain = url.replace(/^wss?:\/\//, '');
 
-  return (
-    <div className={bare
+  const hero = lead !== undefined;
+  const body = (
+    <div className={hero
+      ? 'px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0'
+      : bare
       ? 'flex flex-wrap items-center gap-x-3 gap-y-1.5'
       : 'bg-card border border-border px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5'}>
-      <div className="flex items-center gap-1.5 shrink-0">
+      {lead}
+      <div className="flex items-center gap-1.5 shrink-0" title={hero ? 'Streaming relay' : undefined}>
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : 'bg-primary'
+          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : hero ? 'bg-primary animate-pulse' : 'bg-primary'
         }`} />
         <span className="font-mono text-[10px] text-foreground">{domain}</span>
       </div>
@@ -468,8 +472,19 @@ function RelayBadge({ url = PAGE_RELAY, bare = false }: { url?: string; bare?: b
         )}
       </div>
 
-      {(total > 0 || kindsLoading) && (
+      {!hero && (total > 0 || kindsLoading) && (
         <div className="basis-full pt-1.5 mt-0.5 border-t border-border/30">
+          <KindBreakdownRow total={total} chips={kindChips} loading={kindsLoading} />
+        </div>
+      )}
+    </div>
+  );
+  if (!hero) return body;
+  return (
+    <div className="bg-card border border-border divide-y divide-border">
+      {body}
+      {(total > 0 || kindsLoading) && (
+        <div className="px-3 py-1.5">
           <KindBreakdownRow total={total} chips={kindChips} loading={kindsLoading} />
         </div>
       )}
@@ -692,28 +707,20 @@ export default function Index() {
         </div>
       </nav>
 
-      <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-10 space-y-8">
+      <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-4 sm:py-6 space-y-8">
 
-        {/* Header — hero card (title + subtitle + streaming relays + Shaka) */}
-        <div>
-          <div className="bg-card border border-border px-4 py-3 mb-4 min-h-[110px] flex items-start gap-4 flex-wrap">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start gap-1.5">
-                <AnimatedTitle accent="pls" rest="" from="#e8e8ec" to="#c6c6cc" suffixRgba="rgba(232,232,236,0.2)" fontSize="clamp(28px, 5vw, 40px)" />
-                <span className="mt-2.5 inline-block rounded-full border border-accent text-accent font-mono text-[10px] px-2 py-0.5 shrink-0">stats</span>
-              </div>
+        {/* Header — two compact rows, matching glmps:
+              1. title · stats · streaming relay (NIP-11 tags on the right)
+              2. the relay's event-kind breakdown */}
+        <RelayBadge
+          url={PAGE_RELAY}
+          lead={<>
+            <div className="leading-none whitespace-nowrap">
+              <AnimatedTitle accent="pls" rest="" from="#e8e8ec" to="#c6c6cc" suffixRgba="rgba(232,232,236,0.2)" fontSize="clamp(22px, 3.5vw, 28px)" />
             </div>
-            <div className="w-full sm:w-[24rem] shrink-0">
-              <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50">Streaming Relay</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-              </div>
-              <div className="font-mono">
-                <RelayBadge url={PAGE_RELAY} bare />
-              </div>
-            </div>
-          </div>
-        </div>
+            <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">stats</span>
+          </>}
+        />
 
         {/* Event kind distribution */}
         <section>
