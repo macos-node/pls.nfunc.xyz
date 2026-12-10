@@ -416,66 +416,96 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
   const domain = url.replace(/^wss?:\/\//, '');
 
   const hero = lead !== undefined;
-  // In the page header every label and chip is one 12px size; elsewhere the badge stays compact.
-  const tx = hero ? 'text-[12px]' : 'text-[10px]';
-  const ch = hero ? 'text-[12px]' : 'text-[9px]';
+  const SEG = 'flex items-center h-[22px] px-2.5 font-sans font-bold text-[12px] leading-none whitespace-nowrap';
+  const GROUP = 'inline-flex shrink-0 gap-[2px] rounded overflow-hidden';
+  const software = info?.software ? `${info.software.split('/').pop()}${info.version ? ` v${info.version}` : ''}` : '';
+  const heroBody = (
+    <div className="px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+      {lead}
+      <div className="flex items-center gap-2 shrink-0" title={`Streaming relay${software ? ` · ${software}` : ''}${info?.contact ? ` · contact ${info.contact}` : ''}`}>
+        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : 'bg-primary animate-pulse'
+        }`} />
+        <span className={GROUP}>
+          <span className={`${SEG} bg-primary/20 text-foreground uppercase tracking-wide`}>{domain}</span>
+          {software && <span className={`${SEG} hidden md:flex bg-primary/10 text-foreground/75 font-semibold`}>{software}</span>}
+        </span>
+      </div>
+      <span className={`${GROUP} sm:ml-auto`}>
+        <span className={`${SEG} bg-primary/20 text-primary`}>READ</span>
+        <span className={`${SEG} bg-accent/20 text-accent`}>WRITE</span>
+        {info?.limitation?.auth_required    && <span className={`${SEG} bg-amber-500/20 text-amber-400`}>AUTH</span>}
+        {info?.limitation?.payment_required && <span className={`${SEG} bg-amber-500/20 text-amber-400`}>PAID</span>}
+        {info?.supported_nips?.includes(34) && (
+          <a href="https://github.com/nostr-protocol/nips/blob/master/34.md"
+             target="_blank" rel="noopener noreferrer"
+             title="GRASP — relay accepts NIP-34 git events"
+             className={`${SEG} bg-accent/30 text-accent hover:bg-accent/40 transition-colors tracking-wider`}>
+            GRASP
+          </a>
+        )}
+        {info?.supported_nips && (
+          <span className={`${SEG} bg-foreground/10 text-foreground`}>{info.supported_nips.length} NIPs</span>
+        )}
+        {isError && <span className={`${SEG} bg-amber-500/15 text-amber-400/80`}>NIP-11 not served</span>}
+        {isLoading && !info && <span className={`${SEG} bg-foreground/10 text-muted-foreground animate-pulse`}>querying…</span>}
+      </span>
+    </div>
+  );
   const body = (
-    <div className={hero
-      ? 'px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0'
-      : bare
+    <div className={bare
       ? 'flex flex-wrap items-center gap-x-3 gap-y-1.5'
       : 'bg-card border border-border px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5'}>
-      {lead}
-      <div className="flex items-center gap-1.5 shrink-0" title={hero ? 'Streaming relay' : undefined}>
+      <div className="flex items-center gap-1.5 shrink-0">
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : hero ? 'bg-primary animate-pulse' : 'bg-primary'
+          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : 'bg-primary'
         }`} />
-        <span className={`font-mono ${tx} text-foreground`}>{domain}</span>
+        <span className="font-mono text-[10px] text-foreground">{domain}</span>
       </div>
 
       {info?.name && info.name !== domain && (
-        <span className={`${tx} font-mono font-semibold text-primary/80 truncate`}>{info.name}</span>
+        <span className="text-[10px] font-mono font-semibold text-primary/80 truncate">{info.name}</span>
       )}
 
       {info?.software && (
-        <span className={`${ch} font-mono text-muted-foreground/40`}>
+        <span className="text-[9px] font-mono text-muted-foreground/40">
           {info.software.split('/').pop()}{info.version ? ` v${info.version}` : ''}
         </span>
       )}
 
       {info?.contact && (
-        <span className={`${ch} font-mono text-muted-foreground/50`}>
+        <span className="text-[9px] font-mono text-muted-foreground/50">
           <span className="text-muted-foreground/30">contact</span> {info.contact}
         </span>
       )}
 
       <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
-        <span className={`${ch} font-mono px-1 border border-primary/50 text-primary/80`}>READ</span>
-        <span className={`${ch} font-mono px-1 border border-accent/50 text-accent/80`}>WRITE</span>
-        {info?.limitation?.auth_required    && <span className={`${ch} font-mono px-1 border border-amber-500/50 text-amber-500`}>AUTH</span>}
-        {info?.limitation?.payment_required && <span className={`${ch} font-mono px-1 border border-amber-500/50 text-amber-500`}>PAID</span>}
+        <span className="text-[9px] font-mono px-1 border border-primary/50 text-primary/80">READ</span>
+        <span className="text-[9px] font-mono px-1 border border-accent/50 text-accent/80">WRITE</span>
+        {info?.limitation?.auth_required    && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">AUTH</span>}
+        {info?.limitation?.payment_required && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">PAID</span>}
         {info?.supported_nips?.includes(34) && (
           <a href="https://github.com/nostr-protocol/nips/blob/master/34.md"
              target="_blank" rel="noopener noreferrer"
              title="GRASP — relay accepts NIP-34 git events"
-             className={`${ch} font-mono px-1 border border-accent text-accent bg-accent/10 hover:bg-accent/20 transition-colors tracking-widest font-bold`}>
+             className="text-[9px] font-mono px-1 border border-accent text-accent bg-accent/10 hover:bg-accent/20 transition-colors tracking-widest font-bold">
             GRASP
           </a>
         )}
         {info?.supported_nips && (
-          <span className={`${ch} font-mono px-1 border border-border text-muted-foreground`}>
+          <span className="text-[9px] font-mono px-1 border border-border text-muted-foreground">
             {info.supported_nips.length} NIPs
           </span>
         )}
         {isError && (
-          <span className={`${ch} font-mono text-amber-400/60`}>NIP-11 not served</span>
+          <span className="text-[9px] font-mono text-amber-400/60">NIP-11 not served</span>
         )}
         {isLoading && !info && (
-          <span className={`${ch} font-mono text-muted-foreground/40 animate-pulse`}>querying…</span>
+          <span className="text-[9px] font-mono text-muted-foreground/40 animate-pulse">querying…</span>
         )}
       </div>
 
-      {!hero && (total > 0 || kindsLoading) && (
+      {(total > 0 || kindsLoading) && (
         <div className="basis-full pt-1.5 mt-0.5 border-t border-border/30">
           <KindBreakdownRow total={total} chips={kindChips} loading={kindsLoading} />
         </div>
@@ -485,7 +515,7 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
   if (!hero) return body;
   return (
     <div className="bg-card border border-border divide-y divide-border">
-      {body}
+      {heroBody}
       {(total > 0 || kindsLoading) && (
         <div className="px-3 py-1.5">
           <KindBreakdownRow total={total} chips={kindChips} loading={kindsLoading} />
