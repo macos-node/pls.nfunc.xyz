@@ -260,6 +260,13 @@ function KindBreakdownRow({ total, chips, loading }: {
   );
 }
 
+// Background of a relay's host chip: green once it has answered, amber while
+// asking (pulsing) or when it serves no NIP-11 document.
+function relayChip(isError: boolean, isLoading: boolean): string {
+  if (isError) return 'bg-amber-500/40';
+  return isLoading ? 'bg-amber-500/40 animate-pulse' : 'bg-emerald-500/40';
+}
+
 function RelayColumn({ url }: { url: string }) {
   const { data: info, isLoading, isError } = useRelayInfo(url);
   const { counts, total, loading: kindsLoading } = useRelayKindCounts(url, undefined, 200);
@@ -270,10 +277,7 @@ function RelayColumn({ url }: { url: string }) {
     <div className="flex flex-col gap-2 p-4 min-w-0">
       {/* Status + domain */}
       <div className="flex items-center gap-1.5 min-w-0">
-        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : 'bg-primary'
-        }`} />
-        <span className="font-mono text-[10px] text-foreground truncate">{domain}</span>
+        <span className={`font-mono text-[10px] text-foreground truncate rounded px-1.5 py-0.5 ${relayChip(isError, isLoading)}`}>{domain}</span>
       </div>
 
       {/* Name */}
@@ -285,8 +289,8 @@ function RelayColumn({ url }: { url: string }) {
         <>
           {/* Capability badges */}
           <div className="flex flex-wrap gap-1">
-            <span className="text-[9px] font-mono px-1 border border-primary/50 text-primary/80">READ</span>
-            <span className="text-[9px] font-mono px-1 border border-accent/50 text-accent/80">WRITE</span>
+            <span className="text-[9px] font-mono px-1 border border-primary/50 text-primary/80" title="Read">R</span>
+            <span className="text-[9px] font-mono px-1 border border-accent/50 text-accent/80" title="Write">W</span>
             {info.limitation?.auth_required    && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">AUTH</span>}
             {info.limitation?.payment_required && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">PAID</span>}
             {info.supported_nips?.includes(34) && (
@@ -294,7 +298,7 @@ function RelayColumn({ url }: { url: string }) {
                  target="_blank" rel="noopener noreferrer"
                  title="GRASP — relay accepts NIP-34 git events"
                  className="text-[9px] font-mono px-1 border border-accent text-accent bg-accent/10 hover:bg-accent/20 transition-colors tracking-widest font-bold">
-                GRASP
+                G
               </a>
             )}
             {info.supported_nips && (
@@ -423,25 +427,19 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
     <div className="px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
       {lead}
       <div className="flex items-center gap-2 shrink-0" title={`Streaming relay${software ? ` · ${software}` : ''}${info?.contact ? ` · contact ${info.contact}` : ''}`}>
-        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : 'bg-primary animate-pulse'
-        }`} />
-        <span className={GROUP}>
-          <span className={`${SEG} bg-primary/20 text-foreground uppercase tracking-wide`}>{domain}</span>
-          {software && <span className={`${SEG} hidden md:flex bg-primary/10 text-foreground/75 font-semibold`}>{software}</span>}
-        </span>
+        <span className={`${SEG} rounded text-foreground uppercase tracking-wide transition-colors ${relayChip(isError, isLoading)}`}>{domain}</span>
       </div>
       <span className={`${GROUP} sm:ml-auto`}>
-        <span className={`${SEG} bg-primary/20 text-primary`}>READ</span>
-        <span className={`${SEG} bg-accent/20 text-accent`}>WRITE</span>
+        <span title="Read" className={`${SEG} bg-primary/20 text-primary`}>R</span>
+        <span title="Write" className={`${SEG} bg-accent/20 text-accent`}>W</span>
         {info?.limitation?.auth_required    && <span className={`${SEG} bg-amber-500/20 text-amber-400`}>AUTH</span>}
         {info?.limitation?.payment_required && <span className={`${SEG} bg-amber-500/20 text-amber-400`}>PAID</span>}
         {info?.supported_nips?.includes(34) && (
           <a href="https://github.com/nostr-protocol/nips/blob/master/34.md"
              target="_blank" rel="noopener noreferrer"
              title="GRASP — relay accepts NIP-34 git events"
-             className={`${SEG} bg-accent/30 text-accent hover:bg-accent/40 transition-colors tracking-wider`}>
-            GRASP
+             className={`${SEG} bg-accent/30 text-accent hover:bg-accent/40 transition-colors`}>
+            G
           </a>
         )}
         {info?.supported_nips && (
@@ -457,20 +455,11 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
       ? 'flex flex-wrap items-center gap-x-3 gap-y-1.5'
       : 'bg-card border border-border px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5'}>
       <div className="flex items-center gap-1.5 shrink-0">
-        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-          isError ? 'bg-amber-400' : isLoading ? 'bg-amber-400 animate-pulse' : 'bg-primary'
-        }`} />
-        <span className="font-mono text-[10px] text-foreground">{domain}</span>
+        <span className={`font-mono text-[10px] text-foreground rounded px-1.5 py-0.5 ${relayChip(isError, isLoading)}`}>{domain}</span>
       </div>
 
       {info?.name && info.name !== domain && (
         <span className="text-[10px] font-mono font-semibold text-primary/80 truncate">{info.name}</span>
-      )}
-
-      {info?.software && (
-        <span className="text-[9px] font-mono text-muted-foreground/40">
-          {info.software.split('/').pop()}{info.version ? ` v${info.version}` : ''}
-        </span>
       )}
 
       {info?.contact && (
@@ -480,8 +469,8 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
       )}
 
       <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
-        <span className="text-[9px] font-mono px-1 border border-primary/50 text-primary/80">READ</span>
-        <span className="text-[9px] font-mono px-1 border border-accent/50 text-accent/80">WRITE</span>
+        <span className="text-[9px] font-mono px-1 border border-primary/50 text-primary/80" title="Read">R</span>
+        <span className="text-[9px] font-mono px-1 border border-accent/50 text-accent/80" title="Write">W</span>
         {info?.limitation?.auth_required    && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">AUTH</span>}
         {info?.limitation?.payment_required && <span className="text-[9px] font-mono px-1 border border-amber-500/50 text-amber-500">PAID</span>}
         {info?.supported_nips?.includes(34) && (
@@ -489,7 +478,7 @@ function RelayBadge({ url = PAGE_RELAY, bare = false, lead }: { url?: string; ba
              target="_blank" rel="noopener noreferrer"
              title="GRASP — relay accepts NIP-34 git events"
              className="text-[9px] font-mono px-1 border border-accent text-accent bg-accent/10 hover:bg-accent/20 transition-colors tracking-widest font-bold">
-            GRASP
+            G
           </a>
         )}
         {info?.supported_nips && (

@@ -165,8 +165,8 @@ const Settings = () => {
                   <span className="font-mono text-xs text-foreground">{relay.url.replace(/^wss?:\/\//, '')}</span>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-[9px] text-muted-foreground/60">
-                  {relay.read  && <span className="border border-border px-1">READ</span>}
-                  {relay.write && <span className="border border-accent/30 text-accent/60 px-1">WRITE</span>}
+                  {relay.read  && <span className="border border-border px-1" title="Read">R</span>}
+                  {relay.write && <span className="border border-accent/30 text-accent/60 px-1" title="Write">W</span>}
                 </div>
               </div>
             ))}
