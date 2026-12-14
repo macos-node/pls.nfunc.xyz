@@ -45,4 +45,4 @@ git (GRASP) relay; nfunc has none, so this fork shows its one relay.
 
 ---
 
-_Sister repos: <https://github.com/macos-node/pls.upleb.uk> · <https://github.com/adjmx/pls.fizx.uk>_
+_Sister repo: <https://github.com/macos-node/pls.upleb.uk> · archived: <https://github.com/adjmx/pls.fizx.uk>_
